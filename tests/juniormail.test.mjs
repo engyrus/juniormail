@@ -302,7 +302,6 @@ test('normalizeSettings sanitizes toggles, selects, and email/@domain rules', ()
     markSeenOnOpen: false,
     moveRepliedTo: 'kept',
     seenRetentionDays: 14,
-    pollIntervalMinutes: 5,
     alwaysMarkSeen: [' Alerts@Example.com ', 'alerts@example.com', '@Newsletter.org', 'not-an-email'],
     alwaysMarkKept: ['BOSS@Company.com', '@client.io'],
   });
@@ -310,10 +309,11 @@ test('normalizeSettings sanitizes toggles, selects, and email/@domain rules', ()
     fitCardsToMessages: true,
     accordionSections: false,
     showUnreadOnNew: false,
+    notifyUnread: false,
+    notifyKept: false,
     markSeenOnOpen: false,
     moveRepliedTo: 'kept',
     seenRetentionDays: 14,
-    pollIntervalMinutes: 5,
     enableAlwaysMarkSeen: true,
     enableNeverMarkSeen: false,
     enableAlwaysMarkKept: true,
@@ -327,11 +327,9 @@ test('normalizeSettings sanitizes toggles, selects, and email/@domain rules', ()
   // Invalid options fall back to defaults
   const fallback = normalizeSettings({
     seenRetentionDays: 999,
-    pollIntervalMinutes: 42,
     moveRepliedTo: 'bogus',
   });
   assert.equal(fallback.seenRetentionDays, 7);
-  assert.equal(fallback.pollIntervalMinutes, 1);
   assert.equal(fallback.markSeenOnOpen, true);
   assert.equal(fallback.moveRepliedTo, 'none');
 });

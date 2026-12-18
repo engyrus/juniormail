@@ -16,10 +16,11 @@ const themeRadios = Array.from(document.querySelectorAll('input[name="theme"]'))
 const fitCardsToggleEl = document.getElementById('fit-cards-toggle');
 const accordionSectionsToggleEl = document.getElementById('accordion-sections-toggle');
 const showUnreadToggleEl = document.getElementById('show-unread-toggle');
+const notifyUnreadToggleEl = document.getElementById('notify-unread-toggle');
+const notifyKeptToggleEl = document.getElementById('notify-kept-toggle');
 const markSeenOnOpenToggleEl = document.getElementById('mark-seen-on-open-toggle');
 const moveRepliedSelectEl = document.getElementById('move-replied-select');
 const retentionSelectEl = document.getElementById('retention-select');
-const pollIntervalSelectEl = document.getElementById('poll-interval-select');
 const shortcutsBtnEl = document.getElementById('shortcuts-btn');
 
 const seenCardEl = document.getElementById('seen-card');
@@ -210,10 +211,11 @@ function render() {
   fitCardsToggleEl.checked = settings.fitCardsToMessages;
   accordionSectionsToggleEl.checked = settings.accordionSections;
   showUnreadToggleEl.checked = settings.showUnreadOnNew;
+  notifyUnreadToggleEl.checked = settings.notifyUnread;
+  notifyKeptToggleEl.checked = settings.notifyKept;
   markSeenOnOpenToggleEl.checked = settings.markSeenOnOpen;
   moveRepliedSelectEl.value = settings.moveRepliedTo;
   retentionSelectEl.value = String(settings.seenRetentionDays);
-  pollIntervalSelectEl.value = String(settings.pollIntervalMinutes);
   const neverWhitelistActive = settings.enableNeverMarkSeen && settings.neverMarkSeen.length > 0;
   const alwaysSeenActive = !neverWhitelistActive && settings.enableAlwaysMarkSeen && settings.alwaysMarkSeen.length > 0;
 
@@ -488,6 +490,16 @@ showUnreadToggleEl.addEventListener('change', async () => {
   await persistSettings();
 });
 
+notifyUnreadToggleEl.addEventListener('change', async () => {
+  settings.notifyUnread = notifyUnreadToggleEl.checked;
+  await persistSettings();
+});
+
+notifyKeptToggleEl.addEventListener('change', async () => {
+  settings.notifyKept = notifyKeptToggleEl.checked;
+  await persistSettings();
+});
+
 markSeenOnOpenToggleEl.addEventListener('change', async () => {
   settings.markSeenOnOpen = markSeenOnOpenToggleEl.checked;
   await persistSettings();
@@ -500,11 +512,6 @@ moveRepliedSelectEl.addEventListener('change', async () => {
 
 retentionSelectEl.addEventListener('change', async () => {
   settings.seenRetentionDays = Number.parseInt(retentionSelectEl.value, 10);
-  await persistSettings();
-});
-
-pollIntervalSelectEl.addEventListener('change', async () => {
-  settings.pollIntervalMinutes = Number.parseInt(pollIntervalSelectEl.value, 10);
   await persistSettings();
 });
 

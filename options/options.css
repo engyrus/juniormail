@@ -406,10 +406,12 @@ body {
   padding: 4px 0;
 }
 
-.radio-group {
+.radio-group,
+.checkbox-group {
   display: inline-flex;
   align-items: center;
   gap: 16px;
+  flex-shrink: 0;
 }
 
 .radio-option {

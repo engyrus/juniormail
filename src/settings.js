@@ -7,17 +7,17 @@ import { cleanEmailText } from './atom-parser.js';
 export const SETTINGS_STORAGE_KEY = 'userSettings';
 
 export const ALLOWED_RETENTION_DAYS = [1, 3, 7, 14, 30];
-export const ALLOWED_POLL_INTERVALS = [1, 2, 5, 15];
 export const ALLOWED_MOVE_REPLIED_TO = ['none', 'kept', 'seen', 'trash'];
 
 export const DEFAULT_SETTINGS = {
   fitCardsToMessages: false,
   accordionSections: false,
   showUnreadOnNew: true,
+  notifyUnread: false,
+  notifyKept: false,
   markSeenOnOpen: true,
   moveRepliedTo: 'none',
   seenRetentionDays: 7,
-  pollIntervalMinutes: 1,
   enableAlwaysMarkSeen: true,
   enableNeverMarkSeen: false,
   enableAlwaysMarkKept: true,
@@ -211,7 +211,6 @@ export function retentionDaysToMs(days) {
 export function normalizeSettings(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const retentionDays = Number(src.seenRetentionDays);
-  const pollMinutes = Number(src.pollIntervalMinutes);
 
   const alwaysMarkSeen = normalizeSenderRuleList(src.alwaysMarkSeen);
   const neverMarkSeen = normalizeSenderRuleList(src.neverMarkSeen);
@@ -242,6 +241,14 @@ export function normalizeSettings(raw) {
       typeof src.showUnreadOnNew === 'boolean'
         ? src.showUnreadOnNew
         : DEFAULT_SETTINGS.showUnreadOnNew,
+    notifyUnread:
+      typeof src.notifyUnread === 'boolean'
+        ? src.notifyUnread
+        : DEFAULT_SETTINGS.notifyUnread,
+    notifyKept:
+      typeof src.notifyKept === 'boolean'
+        ? src.notifyKept
+        : DEFAULT_SETTINGS.notifyKept,
     markSeenOnOpen:
       typeof src.markSeenOnOpen === 'boolean'
         ? src.markSeenOnOpen
@@ -252,9 +259,6 @@ export function normalizeSettings(raw) {
     seenRetentionDays: ALLOWED_RETENTION_DAYS.includes(retentionDays)
       ? retentionDays
       : DEFAULT_SETTINGS.seenRetentionDays,
-    pollIntervalMinutes: ALLOWED_POLL_INTERVALS.includes(pollMinutes)
-      ? pollMinutes
-      : DEFAULT_SETTINGS.pollIntervalMinutes,
     enableAlwaysMarkSeen,
     enableNeverMarkSeen,
     enableAlwaysMarkKept:

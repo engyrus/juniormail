@@ -29,7 +29,8 @@
   "permissions": [
     "sidePanel",
     "alarms",
-    "storage"
+    "storage",
+    "notifications"
   ],
   "host_permissions": [
     "https://mail.google.com/*"

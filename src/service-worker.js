@@ -1,4 +1,4 @@
-import { parseGmailAtom } from './atom-parser.js';
+import { cleanEmailText, parseGmailAtom } from './atom-parser.js';
 import {
   isMessageHidden,
   isMessageKept,
@@ -14,6 +14,7 @@ import {
 } from './settings.js';
 
 const POLL_ALARM_NAME = 'juniormail-poll-gmail';
+const POLL_PERIOD_MINUTES = 1;
 
 const MAX_ACCOUNT_SLOTS = 10;
 
@@ -36,22 +37,16 @@ function getFeedUrl(accountIndex) {
 }
 
 /**
- * Ensure the polling alarm is registered with the user's configured interval.
- * @param {number} [overrideMinutes]
+ * Ensure the 1-minute polling alarm is registered.
  */
-async function ensurePollAlarm(overrideMinutes) {
+async function ensurePollAlarm() {
   try {
-    let periodInMinutes = overrideMinutes;
-    if (typeof periodInMinutes !== 'number') {
-      const stored = await chrome.storage.local.get({ [SETTINGS_STORAGE_KEY]: null });
-      periodInMinutes = normalizeSettings(stored[SETTINGS_STORAGE_KEY]).pollIntervalMinutes;
-    }
     const existing = await chrome.alarms.get(POLL_ALARM_NAME);
-    if (!existing || existing.periodInMinutes !== periodInMinutes) {
+    if (!existing || existing.periodInMinutes !== POLL_PERIOD_MINUTES) {
       await chrome.alarms.clear(POLL_ALARM_NAME);
       await chrome.alarms.create(POLL_ALARM_NAME, {
-        delayInMinutes: periodInMinutes,
-        periodInMinutes,
+        delayInMinutes: POLL_PERIOD_MINUTES,
+        periodInMinutes: POLL_PERIOD_MINUTES,
       });
     }
   } catch (err) {
@@ -67,6 +62,63 @@ async function configureSidePanelBehavior() {
     await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
   } catch (err) {
     console.error('Failed to configure sidePanel behavior:', err);
+  }
+}
+
+/**
+ * Send a desktop notification for newly arrived Unread and/or Kept messages.
+ * Skips silently on first poll / account switch so the user is never spammed.
+ * @param {Array<object>} newMsgs
+ * @param {string} feedLink
+ */
+async function notifyNewMessages(newMsgs, feedLink) {
+  if (!Array.isArray(newMsgs) || newMsgs.length === 0) return;
+
+  try {
+    const iconUrl = chrome.runtime.getURL('icons/icon-128.png');
+    const notifId = `juniormail-new-${Date.now()}`;
+
+    let targetUrl = feedLink || 'https://mail.google.com/mail/';
+
+    if (newMsgs.length === 1) {
+      const msg = newMsgs[0];
+      targetUrl = msg.link || targetUrl;
+      const prefix = isMessageKept(msg) ? '[Kept] ' : '';
+      const snippet = cleanEmailText(msg.summary || '').slice(0, 140);
+      await chrome.notifications.create(notifId, {
+        type: 'basic',
+        iconUrl,
+        title: `${prefix}${msg.authorName || msg.authorEmail || 'New message'}`,
+        message: msg.title || '(no subject)',
+        contextMessage: snippet || undefined,
+      });
+    } else {
+      const items = newMsgs.slice(0, 5).map((m) => ({
+        title: m.authorName || m.authorEmail || 'Sender',
+        message: m.title || '(no subject)',
+      }));
+      await chrome.notifications.create(notifId, {
+        type: 'list',
+        iconUrl,
+        title: `${newMsgs.length} new messages in JuniorMail`,
+        message: items.map((i) => `${i.title}: ${i.message}`).join('\n'),
+        items,
+      });
+    }
+
+    // Store click target in session storage (survives SW restarts, no globals)
+    const { notificationLinks = {} } = await chrome.storage.session.get({ notificationLinks: {} });
+    notificationLinks[notifId] = targetUrl;
+    // Keep session map bounded
+    const keys = Object.keys(notificationLinks);
+    if (keys.length > 20) {
+      for (const oldKey of keys.slice(0, keys.length - 20)) {
+        delete notificationLinks[oldKey];
+      }
+    }
+    await chrome.storage.session.set({ notificationLinks });
+  } catch (err) {
+    console.error('Failed to show notification:', err);
   }
 }
 
@@ -264,6 +316,26 @@ async function pollGmailFeed(options = {}) {
       [STORAGE_KEYS.META]: nextMeta,
       [STORAGE_KEYS.ACCOUNTS]: nextAccounts,
     });
+
+    // Notify only on subsequent polls (never on initial install or account switch)
+    const isSubsequentPoll = !options.resetMessages && Boolean(prevMeta.lastUpdatedAt);
+    if (isSubsequentPoll && (settings.notifyUnread || settings.notifyKept)) {
+      const newlyArrived = [];
+      for (const entry of parsed.entries) {
+        if (existingById[entry.id]) continue;
+        const merged = mergedById[entry.id];
+        if (!merged || merged.expired) continue;
+        if (
+          (settings.notifyUnread && isMessageUnread(merged)) ||
+          (settings.notifyKept && isMessageKept(merged))
+        ) {
+          newlyArrived.push(merged);
+        }
+      }
+      if (newlyArrived.length > 0) {
+        await notifyNewMessages(newlyArrived, parsed.link);
+      }
+    }
 
     return { ok: true, meta: nextMeta };
   } catch (err) {
@@ -697,10 +769,19 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   }
 });
 
-chrome.storage.onChanged.addListener(async (changes, areaName) => {
-  if (areaName !== 'local' || !changes[SETTINGS_STORAGE_KEY]) return;
-  const nextSettings = normalizeSettings(changes[SETTINGS_STORAGE_KEY].newValue);
-  await ensurePollAlarm(nextSettings.pollIntervalMinutes);
+chrome.notifications.onClicked.addListener(async (notificationId) => {
+  try {
+    const { notificationLinks = {} } = await chrome.storage.session.get({ notificationLinks: {} });
+    const targetUrl = notificationLinks[notificationId];
+    if (targetUrl) {
+      delete notificationLinks[notificationId];
+      await chrome.storage.session.set({ notificationLinks });
+      await chrome.tabs.create({ url: targetUrl });
+    }
+    await chrome.notifications.clear(notificationId);
+  } catch (err) {
+    console.error('Failed to handle notification click:', err);
+  }
 });
 
 chrome.commands.onCommand.addListener(async (command) => {
