@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script src="../sidepanel/theme-init.js"></script>
+  <title>JuniorMail Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="header-brand">
+        <img id="options-brand-icon" class="brand-icon" src="../icons/icon-48.png" alt="JuniorMail" width="34" height="34">
+        <h1 class="brand-title">JuniorMail Settings</h1>
+      </div>
+      <span id="save-status" class="save-status" role="status" aria-live="polite">Saved</span>
+    </header>
+
+    <nav class="page-tabs" role="tablist" aria-label="Settings pages">
+      <button id="tab-display" class="page-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="page-display" data-page="display">Display &amp; Behavior</button>
+      <button id="tab-rules" class="page-tab" type="button" role="tab" aria-selected="false" aria-controls="page-rules" data-page="rules">Rules</button>
+    </nav>
+
+    <main class="sections">
+      <div id="page-display" class="settings-page" role="tabpanel" aria-labelledby="tab-display">
+      <section class="card" aria-labelledby="display-heading">
+        <h2 id="display-heading" class="section-title">Display &amp; Behavior</h2>
+
+        <div class="theme-row" role="radiogroup" aria-label="Theme">
+          <span class="toggle-label">Theme</span>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="theme" value="auto" checked>
+              <span>Auto</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="theme" value="light">
+              <span>Light</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="theme" value="dark">
+              <span>Dark</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="row-divider"></div>
+
+        <label class="toggle-row" for="fit-cards-toggle">
+          <div class="toggle-copy">
+            <span class="toggle-label">Fit cards to messages</span>
+            <span class="toggle-desc">When a message preview fits on a single line, don't leave empty space for a second line.</span>
+          </div>
+          <input id="fit-cards-toggle" class="toggle-input" type="checkbox">
+        </label>
+
+        <div class="row-divider"></div>
+
+        <label class="toggle-row" for="accordion-sections-toggle">
+          <div class="toggle-copy">
+            <span class="toggle-label">Allow only one section to be expanded</span>
+            <span class="toggle-desc">Expanding a section automatically collapses all other sections.</span>
+          </div>
+          <input id="accordion-sections-toggle" class="toggle-input" type="checkbox">
+        </label>
+
+        <div class="row-divider"></div>
+
+        <label class="toggle-row" for="show-unread-toggle">
+          <div class="toggle-copy">
+            <span class="toggle-label">Show Unread section when new message arrives</span>
+            <span class="toggle-desc">Automatically expands the Unread section and scrolls to the top when new mail arrives, unless your cursor is inside the sidebar.</span>
+          </div>
+          <input id="show-unread-toggle" class="toggle-input" type="checkbox">
+        </label>
+
+        <div class="row-divider"></div>
+
+        <label class="toggle-row" for="mark-seen-on-open-toggle">
+          <div class="toggle-copy">
+            <span class="toggle-label">Move to Seen when opening in Gmail</span>
+            <span class="toggle-desc">Preemptively moves an unread message to Seen when you click Open in Gmail (restores on the next refresh if left unread).</span>
+          </div>
+          <input id="mark-seen-on-open-toggle" class="toggle-input" type="checkbox">
+        </label>
+
+        <div class="row-divider"></div>
+
+        <div class="select-row">
+          <div class="toggle-copy">
+            <label class="toggle-label" for="move-replied-select">Move replied messages to</label>
+            <span class="toggle-desc">Automatically move a message to this section when you click its Reply button.</span>
+          </div>
+          <select id="move-replied-select" class="setting-select">
+            <option value="none">Don't Move</option>
+            <option value="kept">Kept</option>
+            <option value="seen">Seen</option>
+            <option value="trash">Trash</option>
+          </select>
+        </div>
+
+        <div class="row-divider"></div>
+
+        <div class="select-row">
+          <div class="toggle-copy">
+            <label class="toggle-label" for="retention-select">Keep Seen &amp; Trash messages for</label>
+            <span class="toggle-desc">Seen and Trash messages automatically expire after this many days.</span>
+          </div>
+          <select id="retention-select" class="setting-select">
+            <option value="1">1 day</option>
+            <option value="3">3 days</option>
+            <option value="7">7 days</option>
+            <option value="14">14 days</option>
+            <option value="30">30 days</option>
+          </select>
+        </div>
+
+        <div class="row-divider"></div>
+
+        <div class="select-row">
+          <div class="toggle-copy">
+            <label class="toggle-label" for="poll-interval-select">Refresh interval</label>
+            <span class="toggle-desc">How often JuniorMail checks Gmail for new messages in the background.</span>
+          </div>
+          <select id="poll-interval-select" class="setting-select">
+            <option value="1">Every 1 minute</option>
+            <option value="2">Every 2 minutes</option>
+            <option value="5">Every 5 minutes</option>
+            <option value="15">Every 15 minutes</option>
+          </select>
+        </div>
+
+        <div class="row-divider"></div>
+
+        <div class="select-row">
+          <div class="toggle-copy">
+            <span class="toggle-label">Keyboard shortcuts</span>
+            <span class="toggle-desc">Assign shortcuts to open JuniorMail, switch accounts (1–9), or jump to any section.</span>
+          </div>
+          <button id="shortcuts-btn" class="btn-apply" type="button">Configure shortcuts</button>
+        </div>
+      </section>
+      </div>
+
+      <div id="page-rules" class="settings-page" role="tabpanel" aria-labelledby="tab-rules" hidden>
+      <div class="rules-intro">
+        <p class="rules-intro-text">Rules don't affect messages in Gmail — they only organize how you work with them in JuniorMail. Matching messages are routed automatically as new mail arrives, and you can click <strong>Apply Now</strong> to run a rule on messages already in your sidebar.</p>
+      </div>
+
+      <section id="seen-card" class="card card--seen" aria-labelledby="always-seen-heading">
+        <div class="rule-header-row">
+          <div class="rule-header">
+            <h2 id="always-seen-heading" class="section-title">
+              <span>Always mark Seen</span>
+              <span class="help-tip" tabindex="0" role="img" aria-label="Import tip" title="Tip: Drag and drop a CSV or text file onto this card to bulk-import e-mail addresses.&#10;(Google Contacts can export a CSV file of your address book.)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </span>
+              <span id="seen-count" class="rule-count" hidden></span>
+              <span id="seen-lock-note" class="rule-lock-note" hidden>Disabled while Never mark Seen is active</span>
+            </h2>
+            <p class="section-desc">New messages matching these rules go directly to <strong>Seen</strong>.</p>
+          </div>
+          <div class="rule-header-controls">
+            <button id="revert-seen-btn" class="btn-apply" type="button" hidden>Undo Import</button>
+            <button id="apply-seen-btn" class="btn-apply" type="button" hidden>Apply Now</button>
+            <input id="enable-seen-toggle" class="switch-input" type="checkbox" role="switch" aria-label="Enable Always mark Seen matching">
+          </div>
+        </div>
+
+        <div class="rule-body">
+          <form id="seen-form" class="email-form" novalidate>
+            <label class="match-label" for="seen-field">Match</label>
+            <select id="seen-field" class="field-select" aria-label="Field to match for Always mark Seen">
+              <option value="address">Address</option>
+              <option value="name">Name</option>
+              <option value="subject">Subject</option>
+              <option value="body">Body</option>
+            </select>
+            <input id="seen-input" class="email-input" type="text" placeholder="Use * and ? wildcards for partial matches" autocomplete="off" aria-label="Pattern to match for Always mark Seen">
+            <button class="btn-primary btn-primary--green" type="submit">Add</button>
+          </form>
+          <p id="seen-error" class="field-error" hidden></p>
+
+          <ul id="seen-list" class="email-list" aria-label="Always mark Seen rules"></ul>
+          <p id="seen-empty" class="empty-hint">No rules added yet.</p>
+        </div>
+      </section>
+
+      <section id="never-card" class="card card--never" aria-labelledby="never-seen-heading">
+        <div class="rule-header-row">
+          <div class="rule-header">
+            <h2 id="never-seen-heading" class="section-title">
+              <span>Never mark Seen</span>
+              <span class="help-tip" tabindex="0" role="img" aria-label="Import tip" title="Tip: Drag and drop a CSV or text file onto this card to bulk-import e-mail addresses.&#10;(Google Contacts can export a CSV file of your address book.)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </span>
+              <span id="never-count" class="rule-count" hidden></span>
+              <span id="never-lock-note" class="rule-lock-note" hidden>Disabled while Always mark Seen is active</span>
+            </h2>
+            <p class="section-desc">Whitelist mode: new messages <strong>not</strong> matching these rules go directly to <strong>Seen</strong>.</p>
+          </div>
+          <div class="rule-header-controls">
+            <button id="revert-never-btn" class="btn-apply" type="button" hidden>Undo Import</button>
+            <button id="apply-never-btn" class="btn-apply" type="button" hidden>Apply Now</button>
+            <input id="enable-never-toggle" class="switch-input" type="checkbox" role="switch" aria-label="Enable Never mark Seen whitelist">
+          </div>
+        </div>
+
+        <div class="rule-body">
+          <form id="never-form" class="email-form" novalidate>
+            <label class="match-label" for="never-field">Match</label>
+            <select id="never-field" class="field-select" aria-label="Field to match for Never mark Seen">
+              <option value="address">Address</option>
+              <option value="name">Name</option>
+              <option value="subject">Subject</option>
+              <option value="body">Body</option>
+            </select>
+            <input id="never-input" class="email-input" type="text" placeholder="Use * and ? wildcards for partial matches" autocomplete="off" aria-label="Pattern to match for Never mark Seen">
+            <button class="btn-primary btn-primary--green" type="submit">Add</button>
+          </form>
+          <p id="never-error" class="field-error" hidden></p>
+
+          <ul id="never-list" class="email-list" aria-label="Never mark Seen rules"></ul>
+          <p id="never-empty" class="empty-hint">No rules added yet.</p>
+        </div>
+      </section>
+
+      <section id="kept-card" class="card card--kept" aria-labelledby="always-kept-heading">
+        <div class="rule-header-row">
+          <div class="rule-header">
+            <h2 id="always-kept-heading" class="section-title">
+              <span>Always mark Kept</span>
+              <span class="help-tip" tabindex="0" role="img" aria-label="Import tip" title="Tip: Drag and drop a CSV or text file onto this card to bulk-import e-mail addresses.&#10;(Google Contacts can export a CSV file of your address book.)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </span>
+              <span id="kept-count" class="rule-count" hidden></span>
+            </h2>
+            <p class="section-desc">New messages matching these rules go directly to <strong>Kept</strong> until you dismiss them.</p>
+          </div>
+          <div class="rule-header-controls">
+            <button id="revert-kept-btn" class="btn-apply" type="button" hidden>Undo Import</button>
+            <button id="apply-kept-btn" class="btn-apply btn-apply--cobalt" type="button" hidden>Apply Now</button>
+            <input id="enable-kept-toggle" class="switch-input switch-input--cobalt" type="checkbox" role="switch" aria-label="Enable Always mark Kept matching">
+          </div>
+        </div>
+
+        <div class="rule-body">
+          <form id="kept-form" class="email-form" novalidate>
+            <label class="match-label" for="kept-field">Match</label>
+            <select id="kept-field" class="field-select" aria-label="Field to match for Always mark Kept">
+              <option value="address">Address</option>
+              <option value="name">Name</option>
+              <option value="subject">Subject</option>
+              <option value="body">Body</option>
+            </select>
+            <input id="kept-input" class="email-input" type="text" placeholder="Use * and ? wildcards for partial matches" autocomplete="off" aria-label="Pattern to match for Always mark Kept">
+            <button class="btn-primary btn-primary--cobalt" type="submit">Add</button>
+          </form>
+          <p id="kept-error" class="field-error" hidden></p>
+
+          <ul id="kept-list" class="email-list" aria-label="Always mark Kept rules"></ul>
+          <p id="kept-empty" class="empty-hint">No rules added yet.</p>
+        </div>
+      </section>
+
+      <section id="hide-card" class="card card--hide" aria-labelledby="always-hide-heading">
+        <div class="rule-header-row">
+          <div class="rule-header">
+            <h2 id="always-hide-heading" class="section-title">
+              <span>Always move to Trash</span>
+              <span class="help-tip" tabindex="0" role="img" aria-label="Import tip" title="Tip: Drag and drop a CSV or text file onto this card to bulk-import e-mail addresses.&#10;(Google Contacts can export a CSV file of your address book.)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </span>
+              <span id="hide-count" class="rule-count" hidden></span>
+            </h2>
+            <p class="section-desc">New messages matching these rules go directly to <strong>Trash</strong>.</p>
+          </div>
+          <div class="rule-header-controls">
+            <button id="revert-hide-btn" class="btn-apply" type="button" hidden>Undo Import</button>
+            <button id="apply-hide-btn" class="btn-apply btn-apply--gray" type="button" hidden>Apply Now</button>
+            <input id="enable-hide-toggle" class="switch-input switch-input--gray" type="checkbox" role="switch" aria-label="Enable Always move to Trash matching">
+          </div>
+        </div>
+
+        <div class="rule-body">
+          <form id="hide-form" class="email-form" novalidate>
+            <label class="match-label" for="hide-field">Match</label>
+            <select id="hide-field" class="field-select" aria-label="Field to match for Always move to Trash">
+              <option value="address">Address</option>
+              <option value="name">Name</option>
+              <option value="subject">Subject</option>
+              <option value="body">Body</option>
+            </select>
+            <input id="hide-input" class="email-input" type="text" placeholder="Use * and ? wildcards for partial matches" autocomplete="off" aria-label="Pattern to match for Always move to Trash">
+            <button class="btn-primary btn-primary--gray" type="submit">Add</button>
+          </form>
+          <p id="hide-error" class="field-error" hidden></p>
+
+          <ul id="hide-list" class="email-list" aria-label="Always move to Trash rules"></ul>
+          <p id="hide-empty" class="empty-hint">No rules added yet.</p>
+        </div>
+      </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script src="theme-init.js"></script>
+  <title>JuniorMail</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <button id="accounts-btn" class="account-switcher" type="button" popovertarget="accounts-popover" aria-haspopup="menu" title="Switch Gmail account">
+          <img class="brand-icon" src="../icons/icon-32.png" alt="" width="24" height="24">
+          <span id="account-heading" class="brand-name">JuniorMail</span>
+          <svg class="switcher-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <span id="unread-badge" class="unread-badge" hidden aria-label="Unread messages">0</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="compose-btn" class="icon-btn" type="button" title="Compose in Gmail" aria-label="Compose in Gmail">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+        </button>
+
+        <button id="open-gmail-btn" class="icon-btn" type="button" title="Open Gmail" aria-label="Open Gmail">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/>
+            <path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/>
+          </svg>
+        </button>
+
+        <button id="refresh-btn" class="icon-btn" type="button" title="Refresh inbox" aria-label="Refresh inbox">
+          <svg class="refresh-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+        </button>
+
+        <button id="settings-btn" class="icon-btn" type="button" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="accounts-popover" class="accounts-popover" popover="auto" role="menu" aria-label="Gmail accounts">
+      <div id="accounts-menu-list" class="accounts-menu-list"></div>
+      <div class="menu-divider" role="separator"></div>
+      <button id="detect-accounts-btn" class="menu-item menu-item--action" type="button" role="menuitem">
+        <svg class="detect-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+          <polyline points="21 3 21 9 15 9"/>
+        </svg>
+        <span id="detect-accounts-label">Refresh accounts</span>
+      </button>
+    </div>
+
+    <section class="controls" aria-label="Search messages">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input id="search-input" class="search-input" type="search" placeholder="Search sender, subject, snippet…" autocomplete="off" aria-label="Search messages">
+      </div>
+    </section>
+
+    <main id="message-scroller" class="message-scroller" aria-live="polite">
+      <div id="drop-targets" class="drop-targets" hidden aria-label="Drop message into section"></div>
+      <div id="message-list" class="message-list"></div>
+
+      <section id="signed-out-state" class="state-card" hidden>
+        <img class="state-icon" src="../icons/icon-48.png" alt="" width="44" height="44">
+        <h2 class="state-title">Sign in to Gmail</h2>
+        <p class="state-body">JuniorMail previews your Gmail inbox using your active Chrome session. Sign in to Gmail, then refresh.</p>
+        <div class="state-actions">
+          <button id="signin-gmail-btn" class="btn-primary" type="button">Open Gmail</button>
+          <button id="signin-retry-btn" class="btn-secondary" type="button">Check again</button>
+        </div>
+      </section>
+
+      <section id="empty-state" class="state-card" hidden>
+        <div class="empty-envelope" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2.5"/>
+            <polyline points="22,6 12,13 2,6"/>
+          </svg>
+        </div>
+        <h2 id="empty-title" class="state-title">All caught up</h2>
+        <p id="empty-body" class="state-body">No unread messages in your inbox right now.</p>
+      </section>
+    </main>
+
+    <div id="welcome-overlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden>
+      <div class="welcome-card">
+        <div class="welcome-header">
+          <img class="welcome-icon" src="../icons/icon-48.png" alt="" width="44" height="44">
+          <h2 id="welcome-title" class="welcome-title">JuniorMail</h2>
+        </div>
+        <p class="welcome-body">
+          Google doesn't let sidebars display the Gmail web app, so here's as close as you're going to get.
+        </p>
+        <p class="welcome-body">
+          JuniorMail uses Gmail's read-only Atom feed, which contains a limited amount of information about only your new messages.
+        </p>
+        <p class="welcome-body">
+          The organizational features of JuniorMail are here to help you triage and organize your messages in its sidebar, but do not affect where messages are stored in Gmail or their read/unread status.
+        </p>
+        <p class="welcome-body">
+          Think of JuniorMail as a companion to Gmail&mdash;a different way of working&mdash;not a replacement.
+        </p>
+        <button id="welcome-ok-btn" class="btn-primary welcome-ok-btn" type="button">Acknowledge</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+{
+  "manifest_version": 3,
+  "name": "JuniorMail",
+  "version": "1.0.0",
+  "description": "Preview your Gmail inbox right in the Chrome sidebar, keeping previously seen messages for a week.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Open JuniorMail",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "options_page": "options/options.html",
+  "background": {
+    "service_worker": "src/service-worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "sidePanel",
+    "alarms",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://mail.google.com/*"
+  ],
+  "commands": {
+    "_execute_action": {
+      "description": "Open JuniorMail"
+    },
+    "select-account-1": {
+      "description": "Select Gmail account 1"
+    },
+    "select-account-2": {
+      "description": "Select Gmail account 2"
+    },
+    "select-account-3": {
+      "description": "Select Gmail account 3"
+    },
+    "select-account-4": {
+      "description": "Select Gmail account 4"
+    },
+    "select-account-5": {
+      "description": "Select Gmail account 5"
+    },
+    "select-account-6": {
+      "description": "Select Gmail account 6"
+    },
+    "select-account-7": {
+      "description": "Select Gmail account 7"
+    },
+    "select-account-8": {
+      "description": "Select Gmail account 8"
+    },
+    "select-account-9": {
+      "description": "Select Gmail account 9"
+    },
+    "focus-section-unread": {
+      "description": "Show Unread section"
+    },
+    "focus-section-kept": {
+      "description": "Show Kept section"
+    },
+    "focus-section-seen": {
+      "description": "Show Seen section"
+    },
+    "focus-section-trash": {
+      "description": "Show Trash section"
+    }
+  }
+}
