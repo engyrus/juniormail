@@ -4,7 +4,7 @@ A lightweight Chrome side panel extension for previewing and triaging your Gmail
 
 Google doesn't let sidebars display the Gmail web app, so JuniorMail uses Gmail's read-only Atom feed (`https://mail.google.com/mail/u/<slot>/feed/atom`) to keep a clean, fast preview of your inbox in Chrome's native side panel—no OAuth setup or third-party servers required.
 
-The Gmail Atom feed contains only previews of your 20 most recent new messages, so JuniorMail keeps track of messages locally even after they disappear from the Atom feed. (If you receive more than 20 messages a minute, or close Chrome, you'll miss some.)
+The Gmail Atom feed contains only previews of your 20 most recent new messages, so JuniorMail keeps track of messages locally even after they disappear from the Atom feed. (If you receive more than 20 messages a minute, or close Chrome, you'll miss some.) The feed does not contain any information about a message's labels.
 
 Once JuniorMail has a message, it initially appears in the Unread state. You can triage messages into the following states:
 
