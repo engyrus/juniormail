@@ -36,7 +36,7 @@
     "https://mail.google.com/*"
   ],
   "commands": {
-    "_execute_action": {
+    "open-juniormail": {
       "description": "Open JuniorMail"
     },
     "select-account-1": {

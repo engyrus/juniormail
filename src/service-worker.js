@@ -57,6 +57,9 @@ async function ensurePollAlarm() {
 // Live side panel ports keyed by windowId (only populated while a panel is open,
 // which keeps the service worker alive for the duration of the port).
 const openPanelPorts = new Map();
+// Cached mirror of settings.singleInstance kept in sync while any panel port is open
+// so command/action handlers can decide synchronously without losing the user gesture.
+let cachedSingleInstance = false;
 
 /**
  * Configure whether clicking the toolbar icon opens the side panel directly
@@ -70,9 +73,55 @@ async function configureSidePanelBehavior(singleInstanceOverride) {
       const stored = await chrome.storage.local.get({ [SETTINGS_STORAGE_KEY]: null });
       singleInstance = normalizeSettings(stored[SETTINGS_STORAGE_KEY]).singleInstance;
     }
+    cachedSingleInstance = Boolean(singleInstance);
     await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: !singleInstance });
   } catch (err) {
     console.error('Failed to configure sidePanel behavior:', err);
+  }
+}
+
+/**
+ * Synchronously handle opening, toggling, or focusing the JuniorMail side panel
+ * from either a toolbar click or the `open-juniormail` keyboard shortcut.
+ * Must invoke chrome.sidePanel.open() synchronously (no prior await) to preserve user gesture.
+ * @param {chrome.tabs.Tab | undefined} tab
+ * @param {boolean} enforceSingleInstance
+ */
+function handleOpenOrFocusPanel(tab, enforceSingleInstance) {
+  const currentWindowId = tab?.windowId;
+  let existingOtherWindowId = null;
+  let openInCurrentWindow = false;
+
+  for (const winId of openPanelPorts.keys()) {
+    if (winId === currentWindowId) {
+      openInCurrentWindow = true;
+    } else if (existingOtherWindowId === null) {
+      existingOtherWindowId = winId;
+    }
+  }
+
+  if (enforceSingleInstance && existingOtherWindowId !== null) {
+    (async () => {
+      try {
+        await chrome.windows.update(existingOtherWindowId, { focused: true });
+      } catch {
+        openPanelPorts.delete(existingOtherWindowId);
+      }
+    })();
+    return;
+  }
+
+  if (openInCurrentWindow) {
+    if (typeof chrome.sidePanel.close === 'function' && typeof currentWindowId === 'number') {
+      chrome.sidePanel.close({ windowId: currentWindowId }).catch(() => {});
+    }
+    return;
+  }
+
+  if (typeof currentWindowId === 'number') {
+    chrome.sidePanel.open({ windowId: currentWindowId }).catch((err) => {
+      console.error('Failed to open side panel:', err);
+    });
   }
 }
 
@@ -791,6 +840,7 @@ chrome.runtime.onConnect.addListener((port) => {
   if (!match) return;
   const windowId = Number.parseInt(match[1], 10);
   openPanelPorts.set(windowId, port);
+  configureSidePanelBehavior();
   port.onDisconnect.addListener(() => {
     if (openPanelPorts.get(windowId) === port) {
       openPanelPorts.delete(windowId);
@@ -799,43 +849,8 @@ chrome.runtime.onConnect.addListener((port) => {
 });
 
 // Fires when singleInstance is enabled (openPanelOnActionClick: false).
-// Must call chrome.sidePanel.open() synchronously (no await before it) to preserve user gesture.
 chrome.action.onClicked.addListener((tab) => {
-  const currentWindowId = tab?.windowId;
-  let existingOtherWindowId = null;
-  let openInCurrentWindow = false;
-
-  for (const winId of openPanelPorts.keys()) {
-    if (winId === currentWindowId) {
-      openInCurrentWindow = true;
-    } else if (existingOtherWindowId === null) {
-      existingOtherWindowId = winId;
-    }
-  }
-
-  if (existingOtherWindowId !== null) {
-    (async () => {
-      try {
-        await chrome.windows.update(existingOtherWindowId, { focused: true });
-      } catch {
-        openPanelPorts.delete(existingOtherWindowId);
-      }
-    })();
-    return;
-  }
-
-  if (openInCurrentWindow) {
-    if (typeof chrome.sidePanel.close === 'function' && typeof currentWindowId === 'number') {
-      chrome.sidePanel.close({ windowId: currentWindowId }).catch(() => {});
-    }
-    return;
-  }
-
-  if (typeof currentWindowId === 'number') {
-    chrome.sidePanel.open({ windowId: currentWindowId }).catch((err) => {
-      console.error('Failed to open side panel:', err);
-    });
-  }
+  handleOpenOrFocusPanel(tab, true);
 });
 
 chrome.notifications.onClicked.addListener(async (notificationId) => {
@@ -853,45 +868,52 @@ chrome.notifications.onClicked.addListener(async (notificationId) => {
   }
 });
 
-chrome.commands.onCommand.addListener(async (command) => {
-  try {
-    const accountMatch = command.match(/^select-account-([1-9])$/);
-    if (accountMatch) {
-      const slotPos = Number.parseInt(accountMatch[1], 10) - 1;
-      const stored = await chrome.storage.local.get({
-        [STORAGE_KEYS.ACCOUNTS]: [],
-        [STORAGE_KEYS.ACCOUNT_INDEX]: 0,
-      });
-      const accounts = Array.isArray(stored[STORAGE_KEYS.ACCOUNTS]) ? stored[STORAGE_KEYS.ACCOUNTS] : [];
-      const targetIndex =
-        accounts.length > 0
-          ? accounts[slotPos]?.index
-          : slotPos;
-
-      if (typeof targetIndex !== 'number') return;
-      if (targetIndex === stored[STORAGE_KEYS.ACCOUNT_INDEX]) return;
-
-      await chrome.storage.local.set({ [STORAGE_KEYS.ACCOUNT_INDEX]: targetIndex });
-      await ensurePollAlarm();
-      await pollGmailFeed({ resetMessages: true });
-      return;
-    }
-
-    const sectionMap = {
-      'focus-section-unread': 'unread',
-      'focus-section-kept': 'kept',
-      'focus-section-seen': 'seen',
-      'focus-section-trash': 'hidden',
-    };
-    const sectionKey = sectionMap[command];
-    if (sectionKey) {
-      await chrome.storage.local.set({
-        [STORAGE_KEYS.SECTION_COMMAND]: { section: sectionKey, ts: Date.now() },
-      });
-    }
-  } catch (err) {
-    console.error(`Failed to handle command "${command}":`, err);
+chrome.commands.onCommand.addListener((command, tab) => {
+  if (command === 'open-juniormail') {
+    handleOpenOrFocusPanel(tab, cachedSingleInstance);
+    return;
   }
+
+  (async () => {
+    try {
+      const accountMatch = command.match(/^select-account-([1-9])$/);
+      if (accountMatch) {
+        const slotPos = Number.parseInt(accountMatch[1], 10) - 1;
+        const stored = await chrome.storage.local.get({
+          [STORAGE_KEYS.ACCOUNTS]: [],
+          [STORAGE_KEYS.ACCOUNT_INDEX]: 0,
+        });
+        const accounts = Array.isArray(stored[STORAGE_KEYS.ACCOUNTS]) ? stored[STORAGE_KEYS.ACCOUNTS] : [];
+        const targetIndex =
+          accounts.length > 0
+            ? accounts[slotPos]?.index
+            : slotPos;
+
+        if (typeof targetIndex !== 'number') return;
+        if (targetIndex === stored[STORAGE_KEYS.ACCOUNT_INDEX]) return;
+
+        await chrome.storage.local.set({ [STORAGE_KEYS.ACCOUNT_INDEX]: targetIndex });
+        await ensurePollAlarm();
+        await pollGmailFeed({ resetMessages: true });
+        return;
+      }
+
+      const sectionMap = {
+        'focus-section-unread': 'unread',
+        'focus-section-kept': 'kept',
+        'focus-section-seen': 'seen',
+        'focus-section-trash': 'hidden',
+      };
+      const sectionKey = sectionMap[command];
+      if (sectionKey) {
+        await chrome.storage.local.set({
+          [STORAGE_KEYS.SECTION_COMMAND]: { section: sectionKey, ts: Date.now() },
+        });
+      }
+    } catch (err) {
+      console.error(`Failed to handle command "${command}":`, err);
+    }
+  })();
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
