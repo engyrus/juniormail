@@ -308,6 +308,7 @@ test('normalizeSettings sanitizes toggles, selects, and email/@domain rules', ()
   assert.deepEqual(normalized, {
     fitCardsToMessages: true,
     accordionSections: false,
+    singleInstance: false,
     showUnreadOnNew: false,
     notifyUnread: false,
     notifyKept: false,

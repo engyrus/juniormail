@@ -15,6 +15,7 @@ const pageRulesEl = document.getElementById('page-rules');
 const themeRadios = Array.from(document.querySelectorAll('input[name="theme"]'));
 const fitCardsToggleEl = document.getElementById('fit-cards-toggle');
 const accordionSectionsToggleEl = document.getElementById('accordion-sections-toggle');
+const singleInstanceToggleEl = document.getElementById('single-instance-toggle');
 const showUnreadToggleEl = document.getElementById('show-unread-toggle');
 const notifyUnreadToggleEl = document.getElementById('notify-unread-toggle');
 const notifyKeptToggleEl = document.getElementById('notify-kept-toggle');
@@ -210,6 +211,7 @@ function renderEmailList(listEl, emptyEl, countEl, emails, onRemove) {
 function render() {
   fitCardsToggleEl.checked = settings.fitCardsToMessages;
   accordionSectionsToggleEl.checked = settings.accordionSections;
+  singleInstanceToggleEl.checked = settings.singleInstance;
   showUnreadToggleEl.checked = settings.showUnreadOnNew;
   notifyUnreadToggleEl.checked = settings.notifyUnread;
   notifyKeptToggleEl.checked = settings.notifyKept;
@@ -482,6 +484,11 @@ fitCardsToggleEl.addEventListener('change', async () => {
 
 accordionSectionsToggleEl.addEventListener('change', async () => {
   settings.accordionSections = accordionSectionsToggleEl.checked;
+  await persistSettings();
+});
+
+singleInstanceToggleEl.addEventListener('change', async () => {
+  settings.singleInstance = singleInstanceToggleEl.checked;
   await persistSettings();
 });
 

@@ -12,6 +12,7 @@ export const ALLOWED_MOVE_REPLIED_TO = ['none', 'kept', 'seen', 'trash'];
 export const DEFAULT_SETTINGS = {
   fitCardsToMessages: false,
   accordionSections: false,
+  singleInstance: false,
   showUnreadOnNew: true,
   notifyUnread: false,
   notifyKept: false,
@@ -237,6 +238,10 @@ export function normalizeSettings(raw) {
       typeof src.accordionSections === 'boolean'
         ? src.accordionSections
         : DEFAULT_SETTINGS.accordionSections,
+    singleInstance:
+      typeof src.singleInstance === 'boolean'
+        ? src.singleInstance
+        : DEFAULT_SETTINGS.singleInstance,
     showUnreadOnNew:
       typeof src.showUnreadOnNew === 'boolean'
         ? src.showUnreadOnNew

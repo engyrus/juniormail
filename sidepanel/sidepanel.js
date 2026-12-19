@@ -1464,8 +1464,17 @@ setInterval(() => {
   }
 }, 30000);
 
-// Initial boot: render cached state immediately, then refresh if stale (> 45s)
+// Initial boot: register this panel's window with the service worker, render cached state, then refresh if stale (> 45s)
 (async () => {
+  try {
+    const win = await chrome.windows.getCurrent();
+    if (typeof win?.id === 'number') {
+      chrome.runtime.connect({ name: `panel-window:${win.id}` });
+    }
+  } catch (err) {
+    console.error('Failed to register side panel window:', err);
+  }
+
   await loadStateFromStorage();
   const lastChecked = currentMeta.lastCheckedAt || 0;
   if (Date.now() - lastChecked > 45000) {

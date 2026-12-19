@@ -54,12 +54,23 @@ async function ensurePollAlarm() {
   }
 }
 
+// Live side panel ports keyed by windowId (only populated while a panel is open,
+// which keeps the service worker alive for the duration of the port).
+const openPanelPorts = new Map();
+
 /**
- * Configure the extension toolbar button to open the side panel directly.
+ * Configure whether clicking the toolbar icon opens the side panel directly
+ * (multi-window) or routes through chrome.action.onClicked (single-instance).
+ * @param {boolean} [singleInstanceOverride]
  */
-async function configureSidePanelBehavior() {
+async function configureSidePanelBehavior(singleInstanceOverride) {
   try {
-    await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+    let singleInstance = singleInstanceOverride;
+    if (typeof singleInstance !== 'boolean') {
+      const stored = await chrome.storage.local.get({ [SETTINGS_STORAGE_KEY]: null });
+      singleInstance = normalizeSettings(stored[SETTINGS_STORAGE_KEY]).singleInstance;
+    }
+    await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: !singleInstance });
   } catch (err) {
     console.error('Failed to configure sidePanel behavior:', err);
   }
@@ -766,6 +777,64 @@ chrome.runtime.onStartup.addListener(async () => {
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name === POLL_ALARM_NAME) {
     await pollGmailFeed();
+  }
+});
+
+chrome.storage.onChanged.addListener(async (changes, areaName) => {
+  if (areaName !== 'local' || !changes[SETTINGS_STORAGE_KEY]) return;
+  const nextSettings = normalizeSettings(changes[SETTINGS_STORAGE_KEY].newValue);
+  await configureSidePanelBehavior(nextSettings.singleInstance);
+});
+
+chrome.runtime.onConnect.addListener((port) => {
+  const match = port.name.match(/^panel-window:(\d+)$/);
+  if (!match) return;
+  const windowId = Number.parseInt(match[1], 10);
+  openPanelPorts.set(windowId, port);
+  port.onDisconnect.addListener(() => {
+    if (openPanelPorts.get(windowId) === port) {
+      openPanelPorts.delete(windowId);
+    }
+  });
+});
+
+// Fires when singleInstance is enabled (openPanelOnActionClick: false).
+// Must call chrome.sidePanel.open() synchronously (no await before it) to preserve user gesture.
+chrome.action.onClicked.addListener((tab) => {
+  const currentWindowId = tab?.windowId;
+  let existingOtherWindowId = null;
+  let openInCurrentWindow = false;
+
+  for (const winId of openPanelPorts.keys()) {
+    if (winId === currentWindowId) {
+      openInCurrentWindow = true;
+    } else if (existingOtherWindowId === null) {
+      existingOtherWindowId = winId;
+    }
+  }
+
+  if (existingOtherWindowId !== null) {
+    (async () => {
+      try {
+        await chrome.windows.update(existingOtherWindowId, { focused: true });
+      } catch {
+        openPanelPorts.delete(existingOtherWindowId);
+      }
+    })();
+    return;
+  }
+
+  if (openInCurrentWindow) {
+    if (typeof chrome.sidePanel.close === 'function' && typeof currentWindowId === 'number') {
+      chrome.sidePanel.close({ windowId: currentWindowId }).catch(() => {});
+    }
+    return;
+  }
+
+  if (typeof currentWindowId === 'number') {
+    chrome.sidePanel.open({ windowId: currentWindowId }).catch((err) => {
+      console.error('Failed to open side panel:', err);
+    });
   }
 });
 
