@@ -542,14 +542,7 @@ function buildMessageCard(msg) {
     actionsGroup.appendChild(replyBtn);
   }
 
-  const quickOpen = document.createElement('button');
-  quickOpen.className = 'card-action-btn';
-  quickOpen.type = 'button';
-  quickOpen.title = 'Open in Gmail';
-  quickOpen.setAttribute('aria-label', `Open "${subjectText}" in Gmail`);
-  quickOpen.appendChild(createExternalIconSvg());
-  quickOpen.addEventListener('click', async (e) => {
-    e.stopPropagation();
+  const openMessageInGmail = async () => {
     openUrlInTab(msg.link);
     if (isUnread && userSettings.markSeenOnOpen) {
       try {
@@ -558,6 +551,23 @@ function buildMessageCard(msg) {
         console.error('Failed to mark message seen:', err);
       }
     }
+  };
+
+  card.addEventListener('dblclick', (e) => {
+    if (e.target instanceof Element && e.target.closest('button, a')) return;
+    window.getSelection()?.removeAllRanges();
+    openMessageInGmail();
+  });
+
+  const quickOpen = document.createElement('button');
+  quickOpen.className = 'card-action-btn';
+  quickOpen.type = 'button';
+  quickOpen.title = 'Open in Gmail';
+  quickOpen.setAttribute('aria-label', `Open "${subjectText}" in Gmail`);
+  quickOpen.appendChild(createExternalIconSvg());
+  quickOpen.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openMessageInGmail();
   });
   actionsGroup.appendChild(quickOpen);
 
